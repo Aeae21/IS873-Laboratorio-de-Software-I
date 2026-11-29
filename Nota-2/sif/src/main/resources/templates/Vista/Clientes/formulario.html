@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Vista/Inicio/plantilla :: cabecera}"></head>
+<body>
+<div th:replace="~{Vista/Inicio/plantilla :: menu}"></div>
+<div class="contenido">
+    <h3>Cliente</h3>
+    <div th:replace="~{Vista/Inicio/plantilla :: mensajes}"></div>
+    <form th:action="@{/clientes/guardar}" th:object="${cliente}" method="post">
+        <input type="hidden" th:field="*{id}">
+        <label>Tipo de documento</label>
+        <select th:field="*{tipoDocumento}">
+            <option value="CC">CC</option>
+            <option value="CE">CE</option>
+            <option value="NIT">NIT</option>
+        </select><br>
+        <label>Número de documento</label><input type="text" th:field="*{numeroDocumento}"><br>
+        <label>Nombre o razón social</label><input type="text" th:field="*{nombre}"><br>
+        <label>Dirección</label><input type="text" th:field="*{direccion}"><br>
+        <label>Teléfono</label><input type="text" th:field="*{telefono}"><br>
+        <label>Celular</label><input type="text" th:field="*{celular}"><br>
+        <label>Correo</label><input type="text" th:field="*{correo}" placeholder="Opcional"><br>
+        <!-- Only the Administrador can disable a customer; the Vendedor keeps the same status -->
+        <th:block th:if="${session.usuario.rol == 'ADMINISTRADOR'}">
+            <label>Estado</label>
+            <select th:field="*{estado}">
+                <option value="ACTIVO">Activo</option>
+                <option value="INACTIVO">Inactivo</option>
+            </select><br>
+        </th:block>
+        <input type="hidden" th:if="${session.usuario.rol == 'VENDEDOR'}" th:field="*{estado}">
+        <label></label><button class="boton">Guardar</button>
+        <a class="boton" href="/clientes">Cancelar</a>
+    </form>
+</div>
+</body>
+</html>
