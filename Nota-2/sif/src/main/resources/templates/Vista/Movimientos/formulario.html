@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{Vista/Inicio/plantilla :: cabecera}"></head>
+    <body>
+        <div th:replace="~{Vista/Inicio/plantilla :: menu}"></div>
+        <div class="contenido">
+            <!-- FA01-3 of CU-06: a movement EN PROCESO can change the quantity, the reason and the observation -->
+            <h3 th:text="'Editar movimiento ' + ${movimiento.numero}"></h3>
+            <div th:replace="~{Vista/Inicio/plantilla :: mensajes}"></div>
+            <form th:action="@{/movimientos/actualizar}" th:object="${movimiento}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <label>Producto (SKU)</label><span th:text="*{sku} + ' - ' + *{nombreProducto}"></span><br>
+                <label>Tipo</label><span th:text="${#strings.capitalize(#strings.toLowerCase(movimiento.tipo))}"></span><br><br>
+                <label>Cantidad</label><input type="text" th:field="*{cantidad}"><br>
+                <label>Motivo</label>
+                <select th:field="*{motivo}">
+                    <option value="">-- Seleccione --</option>
+                    <option value="Compra a proveedor">Compra a proveedor</option>
+                    <option value="Ajuste por conteo">Ajuste por conteo</option>
+                    <option value="Devolución a proveedor">Devolución a proveedor</option>
+                    <option value="Daño o pérdida">Daño o pérdida</option>
+                    <option value="Otro">Otro</option>
+                </select><br>
+                <label>Observación</label><input type="text" th:field="*{observacion}"><br>
+                <label></label><button class="boton">Guardar</button>
+                <a class="boton" href="/movimientos">Cancelar</a>
+            </form>
+        </div>
+    </body>
+</html>

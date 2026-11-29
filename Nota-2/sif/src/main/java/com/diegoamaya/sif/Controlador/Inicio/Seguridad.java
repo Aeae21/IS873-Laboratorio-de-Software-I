@@ -52,10 +52,12 @@ public class Seguridad {
     @Bean
     public SecurityFilterChain reglas(HttpSecurity http, UsuarioBD usuarios) throws Exception {
         http.authorizeHttpRequests(permisos -> permisos
-                .requestMatchers("/login").permitAll()
-                .requestMatchers("/usuarios/**", "/tipos/**").hasRole("ADMINISTRADOR")
+                .requestMatchers("/login", "/error").permitAll()      // /error: page for unexpected errors
+                .requestMatchers("/usuarios/**", "/tipos/**", "/movimientos/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/productos/nuevo", "/productos/editar/*", "/productos/guardar",
                         "/productos/eliminar/*").hasRole("ADMINISTRADOR")
+                // Customers: both roles create and edit, only the Administrador deletes
+                .requestMatchers("/clientes/eliminar/*").hasRole("ADMINISTRADOR")
                 .anyRequest().authenticated());     // the rest: Administrador and Vendedor
 
         http.formLogin(login -> login
