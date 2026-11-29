@@ -55,3 +55,9 @@ CREATE TABLE IF NOT EXISTS movimiento_inventario (
     usuario_id  INTEGER      NOT NULL REFERENCES usuario(id),
     fecha       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- ==================== Sprint 2 ====================
+
+-- HU-07: numbers of the movements that never repeat (MOV-000005, MOV-000006...).
+-- MOV-000001 to MOV-000004 are in the test data, so the new movements start at 5.
+CREATE SEQUENCE IF NOT EXISTS numero_movimiento START WITH 5;

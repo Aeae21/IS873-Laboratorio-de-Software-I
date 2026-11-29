@@ -88,4 +88,27 @@ public class ProductoBD {
         return bd.query(sql, new BeanPropertyRowMapper<>(Producto.class),
                 "%" + sku + "%", "%" + producto + "%", tipo, tipo, estado, estado, desde);
     }
+
+    // ==================== Sprint 2 ====================
+    // Looks for a product by its SKU. Returns null if it does not exist.
+    public Producto buscarPorSku(String sku) {
+        List<Producto> lista = bd.query(CONSULTA + "WHERE LOWER(p.sku) = LOWER(?)",
+                new BeanPropertyRowMapper<>(Producto.class), sku.trim());
+        return lista.isEmpty() ? null : lista.get(0);
+    }
+
+    // CU-S02: an entry adds the quantity to the stock
+    public void sumarExistencias(int productoId, int cantidad) {
+        bd.update("UPDATE producto SET existencias = existencias + ? WHERE id = ?", cantidad, productoId);
+    }
+
+    // CU-S01 and CU-S02: an exit subtracts the quantity only if there is enough stock.
+    // The database checks and subtracts in one step, like the proof of concept (HU-00),
+    // so two sales at the same time can not leave negative stock.
+    // Returns false if there is not enough stock (MSG-09).
+    public boolean restarExistencias(int productoId, int cantidad) {
+        int filas = bd.update("UPDATE producto SET existencias = existencias - ? WHERE id = ? AND existencias >= ?",
+                cantidad, productoId, cantidad);
+        return filas == 1;
+    }
 }

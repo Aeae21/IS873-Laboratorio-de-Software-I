@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{Vista/Inicio/plantilla :: cabecera}"></head>
+    <body>
+        <div th:replace="~{Vista/Inicio/plantilla :: menu}"></div>
+        <div class="contenido">
+            <!-- Mockup 11.5.2 of Nota 1: inventory movements (CU-06) -->
+            <h3>Registrar movimiento de inventario</h3>
+            <div th:replace="~{Vista/Inicio/plantilla :: mensajes}"></div>
+            <form th:action="@{/movimientos/guardar}" th:object="${movimiento}" method="post">
+                <label>Producto (SKU)</label><input type="text" th:field="*{sku}" placeholder="ACME-XXX-000">
+                <!-- Name and stock of the product (it shows the new stock after saving) -->
+                <span th:if="${productoElegido != null}"
+                      th:text="${productoElegido.producto} + ' - Existencias: ' + ${productoElegido.existencias}"></span><br>
+                <label>Tipo</label>
+                <select th:field="*{tipo}">
+                    <option value="ENTRADA">Entrada</option>
+                    <option value="SALIDA">Salida</option>
+                </select><br>
+                <!-- type="text" so the system shows MSG-08 when the quantity is not a whole number -->
+                <label>Cantidad</label><input type="text" th:field="*{cantidad}"><br>
+                <label>Motivo</label>
+                <select th:field="*{motivo}">
+                    <option value="">-- Seleccione --</option>
+                    <option value="Compra a proveedor">Compra a proveedor</option>
+                    <option value="Ajuste por conteo">Ajuste por conteo</option>
+                    <option value="Devolución a proveedor">Devolución a proveedor</option>
+                    <option value="Daño o pérdida">Daño o pérdida</option>
+                    <option value="Otro">Otro</option>
+                </select><br>
+                <label>Estado</label>
+                <input type="radio" th:field="*{estado}" value="EN PROCESO" style="min-width: 0"> En proceso
+                <input type="radio" th:field="*{estado}" value="CONFIRMADO" style="min-width: 0"> Confirmado<br>
+                <label>Observación</label><input type="text" th:field="*{observacion}" placeholder="Obligatoria si el motivo es Otro"><br>
+                <label></label><button class="boton">Guardar</button>
+            </form>
+
+            <div class="seccion">
+                <b>Historial</b>
+                <!-- FA02: search by product, type, status and dates -->
+                <form class="filtros" action="/movimientos" method="get">
+                    Producto <input type="text" name="producto" th:value="${producto}">
+                    Tipo <select name="tipo">
+                        <option value="">Todos</option>
+                        <option value="ENTRADA" th:selected="${tipo == 'ENTRADA'}">Entrada</option>
+                        <option value="SALIDA" th:selected="${tipo == 'SALIDA'}">Salida</option>
+                    </select>
+                    Estado <select name="estado">
+                        <option value="">Todos</option>
+                        <option value="EN PROCESO" th:selected="${estado == 'EN PROCESO'}">En proceso</option>
+                        <option value="CONFIRMADO" th:selected="${estado == 'CONFIRMADO'}">Confirmado</option>
+                        <option value="ANULADO" th:selected="${estado == 'ANULADO'}">Anulado</option>
+                    </select>
+                    Desde <input type="date" name="desde" th:value="${desde}">
+                    Hasta <input type="date" name="hasta" th:value="${hasta}">
+                    <button class="boton">Buscar</button>
+                </form>
+                <table th:if="${!movimientos.isEmpty()}">
+                    <tr><th>Número</th><th>Fecha</th><th>SKU</th><th>Tipo</th><th>Cantidad</th><th>Motivo</th>
+                        <th>Usuario</th><th>Estado</th><th></th></tr>
+                    <tr th:each="m : ${movimientos}">
+                        <td th:text="${m.numero}"></td>
+                        <td th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy')}"></td>
+                        <td th:text="${m.sku}"></td>
+                        <td th:text="${#strings.capitalize(#strings.toLowerCase(m.tipo))}"></td>
+                        <td class="numero" th:text="${m.cantidad}"></td>
+                        <td th:text="${m.motivo}"></td>
+                        <td th:text="${m.nombreUsuario}"></td>
+                        <td th:text="${#strings.capitalize(#strings.toLowerCase(m.estado))}"></td>
+                        <td>
+                            <!-- Only a movement EN PROCESO can be edited, confirmed or cancelled (RF-06) -->
+                    <th:block th:if="${m.estado == 'EN PROCESO'}">
+                        <a class="boton" th:href="@{/movimientos/editar/{id}(id=${m.id})}">Editar</a>
+                        <form th:action="@{/movimientos/confirmar/{id}(id=${m.id})}" method="post">
+                            <button class="boton">Confirmar</button>
+                        </form>
+                        <form th:action="@{/movimientos/anular/{id}(id=${m.id})}" method="post">
+                            <button class="boton">Anular</button>
+                        </form>
+                    </th:block>
+                    </td>
+                    </tr>
+                </table>
+                <!-- MSG-19 -->
+                <p th:if="${movimientos.isEmpty()}">No se encontraron registros.</p>
+                <!-- RNF-04: 20 records per page. The links keep the filters. -->
+                <p>
+                    <a class="boton" th:if="${pagina > 1}"
+                       th:href="@{/movimientos(producto=${producto}, tipo=${tipo}, estado=${estado}, desde=${desde}, hasta=${hasta}, pagina=${pagina - 1})}">Anterior</a>
+                    Página <span th:text="${pagina}"></span>
+                    <a class="boton" th:if="${movimientos.size() == 20}"
+                       th:href="@{/movimientos(producto=${producto}, tipo=${tipo}, estado=${estado}, desde=${desde}, hasta=${hasta}, pagina=${pagina + 1})}">Siguiente</a>
+                </p>
+            </div>
+        </div>
+    </body>
+</html>

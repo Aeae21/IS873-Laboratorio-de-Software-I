@@ -87,6 +87,15 @@
                 padding: 6px;
                 margin-bottom: 10px;
             }
+            /* Sprint 2: a line between the parts of a screen and numbers on the right */
+            .seccion {
+                border-top: 1px solid #999;
+                margin-top: 12px;
+                padding-top: 8px;
+            }
+            .numero {
+                text-align: right;
+            }
         </style>
     </head>
 
@@ -97,13 +106,17 @@
                 <b>SIF - ACME Corporation</b>
                 <span th:text="${session.usuario.nombreCompleto} + ' (' + ${session.usuario.rol} + ')'"></span>
             </div>
-            <!-- Menu by role: only the Administrador can see Usuarios and Tipos -->
-            <div class="menu">
+            <!-- Menu by role (mockups 11.5.2 and 11.5.3): only the Administrador can see Usuarios, Tipos and Movimientos -->
+            <div class="menu" th:with="esAdmin=${session.usuario.rol == 'ADMINISTRADOR'}">
                 <a href="/">Inicio</a>
-                <a href="/usuarios" th:if="${session.usuario.rol == 'ADMINISTRADOR'}">Usuarios</a>
-                <a href="/tipos" th:if="${session.usuario.rol == 'ADMINISTRADOR'}">Tipos</a>
+                <a href="/usuarios" th:if="${esAdmin}">Usuarios</a>
+                <a href="/tipos" th:if="${esAdmin}">Tipos</a>
                 <a href="/productos">Productos</a>
                 <a href="/existencias">Existencias</a>
+                <a href="/movimientos" th:if="${esAdmin}">Movimientos</a>
+                <a href="/clientes">Clientes</a>
+                <a href="/ventas">Ventas</a>
+                <a href="/facturas">Facturas</a>
                 <!-- Spring Security closes the session with a form (POST) -->
                 <form th:action="@{/salir}" method="post" style="display: inline">
                     <button class="enlace">Salir</button>
