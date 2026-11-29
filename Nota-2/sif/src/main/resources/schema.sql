@@ -61,3 +61,17 @@ CREATE TABLE IF NOT EXISTS movimiento_inventario (
 -- HU-07: numbers of the movements that never repeat (MOV-000005, MOV-000006...).
 -- MOV-000001 to MOV-000004 are in the test data, so the new movements start at 5.
 CREATE SEQUENCE IF NOT EXISTS numero_movimiento START WITH 5;
+
+-- HU-08: customers. The document can not repeat for the same type (CC, CE or NIT).
+CREATE TABLE IF NOT EXISTS cliente (
+    id               SERIAL PRIMARY KEY,
+    tipo_documento   VARCHAR(3)   NOT NULL,          -- CC, CE or NIT
+    numero_documento VARCHAR(20)  NOT NULL,
+    nombre           VARCHAR(100) NOT NULL,          -- name or company name
+    direccion        VARCHAR(150) NOT NULL,
+    telefono         VARCHAR(20)  NOT NULL,
+    celular          VARCHAR(20)  NOT NULL,
+    correo           VARCHAR(100),                   -- optional
+    estado           VARCHAR(10)  NOT NULL DEFAULT 'ACTIVO',
+    UNIQUE (tipo_documento, numero_documento)
+);

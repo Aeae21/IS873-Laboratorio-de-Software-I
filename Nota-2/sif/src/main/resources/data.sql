@@ -56,3 +56,13 @@ FROM producto p, usuario u WHERE p.sku = 'ACME-PAT-010' AND u.nombre_usuario = '
 INSERT INTO movimiento_inventario (numero, producto_id, tipo, cantidad, motivo, estado, origen, usuario_id)
 SELECT 'MOV-000004', p.id, 'ENTRADA', 50, 'Compra a proveedor', 'EN PROCESO', 'MANUAL', u.id
 FROM producto p, usuario u WHERE p.sku = 'ACME-YUN-001' AND u.nombre_usuario = 'admin' ON CONFLICT DO NOTHING;
+
+-- ==================== Sprint 2 ====================
+
+-- Customers (HU-08). The first one is the customer of the mockup 11.5.3 of Nota 1.
+-- The last one is inactive, to test MSG-11.
+INSERT INTO cliente (tipo_documento, numero_documento, nombre, direccion, telefono, celular, correo, estado) VALUES
+('NIT', '900123456', 'ACME Corporation', 'Avenida Principal 100, Looney Tunes', '6063400000', '3104000000', 'compras@acme.com', 'ACTIVO'),
+('CC', '1088000001', 'Wile E. Coyote', 'Cueva 3, Desierto, Looney Tunes', '6063300001', '3001234567', 'coyote@correo.com', 'ACTIVO'),
+('CC', '1088000002', 'Elmer Gruñón', 'Calle del Bosque 7, Looney Tunes', '6063300002', '3007654321', NULL, 'INACTIVO')
+ON CONFLICT DO NOTHING;
