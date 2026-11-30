@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{Vista/Inicio/plantilla :: cabecera}"></head>
+    <body>
+        <div th:replace="~{Vista/Inicio/plantilla :: menu}"></div>
+        <div class="contenido">
+            <!-- Mockup 11.5.3 of Nota 1: register a sale and issue the invoice (CU-08) -->
+            <b>Nueva venta</b> &nbsp; Estado: <b>Pendiente</b>
+            <div th:replace="~{Vista/Inicio/plantilla :: mensajes}"></div>
+            <!-- FA02: the customer does not exist, so it can be registered (CU-07) -->
+            <p th:if="${clienteNoExiste}"><a class="boton" href="/clientes/nuevo">Registrar cliente</a></p>
+
+            <!-- Steps 1 and 2: there is no sale yet. Write the document of the customer. -->
+            <form th:if="${venta == null}" th:action="@{/ventas/nueva}" method="post">
+                <label>Documento del cliente</label>
+                <select name="tipoDocumento" style="min-width: 60px">
+                    <option value="CC" th:selected="${tipoDocumento == 'CC'}">CC</option>
+                    <option value="CE" th:selected="${tipoDocumento == 'CE'}">CE</option>
+                    <option value="NIT" th:selected="${tipoDocumento == 'NIT'}">NIT</option>
+                </select>
+                <input type="text" name="numeroDocumento" th:value="${numeroDocumento}">
+                <button class="boton">Buscar</button>
+            </form>
+
+            <th:block th:if="${venta != null}">
+                <!-- FA01: the customer can be changed while the sale is PENDIENTE -->
+                <form th:action="@{/ventas/{id}/cliente(id=${venta.id})}" method="post">
+                    <label>Documento del cliente</label>
+                    <select name="tipoDocumento" style="min-width: 60px">
+                        <option value="CC" th:selected="${venta.tipoDocumento == 'CC'}">CC</option>
+                        <option value="CE" th:selected="${venta.tipoDocumento == 'CE'}">CE</option>
+                        <option value="NIT" th:selected="${venta.tipoDocumento == 'NIT'}">NIT</option>
+                    </select>
+                    <input type="text" name="numeroDocumento" th:value="${venta.numeroDocumento}">
+                    <button class="boton">Buscar</button>
+                    Cliente: <span th:text="${venta.nombreCliente}"></span>
+                </form>
+
+                <!-- Steps 3 to 6: add each product with its quantity -->
+                <div class="seccion">
+                    <form class="filtros" th:action="@{/ventas/{id}/agregar(id=${venta.id})}" method="post">
+                        SKU <input type="text" name="sku" placeholder="ACME-XXX-000">
+                        Cantidad <input type="text" name="cantidad" style="min-width: 60px; width: 60px">
+                        <button class="boton">Agregar producto</button>
+                    </form>
+                    <table>
+                        <tr><th>SKU</th><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th><th></th></tr>
+                        <tr th:each="d : ${detalle}">
+                            <td th:text="${d.sku}"></td>
+                            <td th:text="${d.producto}"></td>
+                            <td class="numero" th:text="${d.cantidad}"></td>
+                            <td class="numero" th:text="'$' + ${#numbers.formatInteger(d.precioUnitario, 1, 'POINT')}"></td>
+                            <td class="numero" th:text="'$' + ${#numbers.formatInteger(d.subtotal, 1, 'POINT')}"></td>
+                            <td>
+                                <form th:action="@{/ventas/{id}/quitar/{d}(id=${venta.id}, d=${d.id})}" method="post">
+                                    <button class="boton">Quitar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- Steps 7 and 8: payment method and "Emitir factura". "Eliminar venta" uses the same form
+                     but it goes to another address (formaction). -->
+                <div class="seccion">
+                    <form th:action="@{/facturas/emitir/{id}(id=${venta.id})}" method="post">
+                        <label>Método de pago</label>
+                        <select name="metodoPago">
+                            <option value="">-- Seleccione --</option>
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Transferencia">Transferencia</option>
+                            <option value="Efectivo y Transferencia">Efectivo y Transferencia</option>
+                        </select>
+                        &nbsp; <b th:text="'Total: $' + ${#numbers.formatInteger(venta.total, 1, 'POINT')}"></b><br>
+                        <label>Observaciones</label><input type="text" name="observaciones" placeholder="Opcional"><br>
+                        <button class="boton" th:formaction="@{/ventas/{id}/eliminar(id=${venta.id})}">Eliminar venta</button>
+                        <button class="boton">Emitir factura</button>
+                    </form>
+                </div>
+            </th:block>
+        </div>
+    </body>
+</html>
