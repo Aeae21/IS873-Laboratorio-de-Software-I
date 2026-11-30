@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.diegoamaya.sif.Modelo.Usuarios;
+
 import java.util.List;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -12,7 +13,6 @@ import org.springframework.stereotype.Repository;
  *
  * @author diego
  */
-
 // Queries for the USUARIO table.
 // BeanPropertyRowMapper changes each row into a Usuario object (nombre_completo -> nombreCompleto).
 @Repository
@@ -68,10 +68,10 @@ public class UsuarioBD {
         bd.update("DELETE FROM usuario WHERE id = ?", id);
     }
 
-    // A user with movements cannot be deleted (MSG-18)
+    // A user with movements or sales cannot be deleted (MSG-18). HU-09: now it also counts the sales (RF-02).
     public boolean tieneMovimientos(int id) {
-        Integer total = bd.queryForObject("SELECT COUNT(*) FROM movimiento_inventario WHERE usuario_id = ?",
-                Integer.class, id);
+        Integer total = bd.queryForObject("SELECT (SELECT COUNT(*) FROM movimiento_inventario WHERE usuario_id = ?) "
+                + "+ (SELECT COUNT(*) FROM venta WHERE usuario_id = ?)", Integer.class, id, id);
         return total > 0;
     }
 }

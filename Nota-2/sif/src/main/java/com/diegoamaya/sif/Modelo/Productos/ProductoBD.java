@@ -63,10 +63,10 @@ public class ProductoBD {
         bd.update("DELETE FROM producto WHERE id = ?", id);
     }
 
-    // A product with movements cannot be deleted (MSG-18)
+    // A product with movements or sales cannot be deleted (MSG-18). HU-09: now it also counts the sales (RF-04).
     public boolean tieneMovimientos(int id) {
-        Integer total = bd.queryForObject("SELECT COUNT(*) FROM movimiento_inventario WHERE producto_id = ?",
-                Integer.class, id);
+        Integer total = bd.queryForObject("SELECT (SELECT COUNT(*) FROM movimiento_inventario WHERE producto_id = ?) "
+                + "+ (SELECT COUNT(*) FROM detalle_venta WHERE producto_id = ?)", Integer.class, id, id);
         return total > 0;
     }
 

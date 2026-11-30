@@ -75,3 +75,28 @@ CREATE TABLE IF NOT EXISTS cliente (
     estado           VARCHAR(10)  NOT NULL DEFAULT 'ACTIVO',
     UNIQUE (tipo_documento, numero_documento)
 );
+
+-- HU-09: sales. The invoice of HU-10 is not another table, it is the same sale when it is issued (ER model)
+CREATE TABLE IF NOT EXISTS venta (
+    id             SERIAL PRIMARY KEY,
+    numero_factura VARCHAR(20)  UNIQUE,              -- FAC-000001, only when the invoice is issued
+    cliente_id     INTEGER      NOT NULL REFERENCES cliente(id),
+    usuario_id     INTEGER      NOT NULL REFERENCES usuario(id),
+    metodo_pago    VARCHAR(30),                      -- Efectivo, Transferencia or Efectivo y Transferencia
+    estado_venta   VARCHAR(10)  NOT NULL DEFAULT 'PENDIENTE',   -- PENDIENTE or FACTURADA
+    estado_factura VARCHAR(10),                                 -- EMITIDA, AJUSTADA or ANULADA
+    total          BIGINT       NOT NULL DEFAULT 0,
+    observaciones  VARCHAR(200),
+    fecha_registro TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_factura  TIMESTAMP
+);
+
+-- Products of each sale. The price is saved here, so a new price does not change old invoices.
+CREATE TABLE IF NOT EXISTS detalle_venta (
+    id              SERIAL PRIMARY KEY,
+    venta_id        INTEGER NOT NULL REFERENCES venta(id) ON DELETE CASCADE,
+    producto_id     INTEGER NOT NULL REFERENCES producto(id),
+    cantidad        INTEGER NOT NULL CHECK (cantidad > 0),
+    precio_unitario INTEGER NOT NULL,
+    subtotal        BIGINT  NOT NULL
+);
