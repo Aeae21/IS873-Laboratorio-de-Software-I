@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Vista/Inicio/plantilla :: cabecera}"></head>
+<body>
+<div th:replace="~{Vista/Inicio/plantilla :: menu}"></div>
+<div class="contenido">
+    <h3>Consultar facturas</h3>
+    <div th:replace="~{Vista/Inicio/plantilla :: mensajes}"></div>
+    <!-- RF-11: search by number, customer (document or name), dates and status.
+         Searching a customer shows the purchase history. -->
+    <form class="filtros" action="/facturas" method="get">
+        Número de factura <input type="text" name="numero" th:value="${numero}">
+        Cliente <input type="text" name="cliente" th:value="${cliente}" placeholder="Documento o nombre">
+        Fecha inicial <input type="date" name="desde" th:value="${desde}">
+        Fecha final <input type="date" name="hasta" th:value="${hasta}">
+        Estado <select name="estado">
+            <option value="">Todos</option>
+            <option value="EMITIDA" th:selected="${estado == 'EMITIDA'}">Emitida</option>
+            <option value="AJUSTADA" th:selected="${estado == 'AJUSTADA'}">Ajustada</option>
+            <option value="ANULADA" th:selected="${estado == 'ANULADA'}">Anulada</option>
+        </select>
+        <button class="boton">Buscar</button>
+    </form>
+    <table th:if="${!facturas.isEmpty()}">
+        <tr><th>Número</th><th>Fecha</th><th>Documento</th><th>Cliente</th><th>Vendedor</th>
+            <th>Método de pago</th><th>Total</th><th>Estado</th><th></th></tr>
+        <tr th:each="f : ${facturas}">
+            <td th:text="${f.numeroFactura}"></td>
+            <td th:text="${#temporals.format(f.fechaFactura, 'dd/MM/yyyy HH:mm')}"></td>
+            <td th:text="${f.tipoDocumento} + ' ' + ${f.numeroDocumento}"></td>
+            <td th:text="${f.nombreCliente}"></td>
+            <td th:text="${f.nombreVendedor}"></td>
+            <td th:text="${f.metodoPago}"></td>
+            <td class="numero" th:text="'$' + ${#numbers.formatInteger(f.total, 1, 'POINT')}"></td>
+            <td th:text="${#strings.capitalize(#strings.toLowerCase(f.estadoFactura))}"></td>
+            <td><a class="boton" th:href="@{/facturas/{id}(id=${f.id})}">Ver</a></td>
+        </tr>
+    </table>
+    <!-- MSG-19 (it is not shown when the dates are wrong, because MSG-24 is shown) -->
+    <p th:if="${facturas.isEmpty() && error == null}">No se encontraron registros.</p>
+    <!-- RNF-04: 20 records per page. The links keep the filters. -->
+    <p>
+        <a class="boton" th:if="${pagina > 1}"
+           th:href="@{/facturas(numero=${numero}, cliente=${cliente}, desde=${desde}, hasta=${hasta}, estado=${estado}, pagina=${pagina - 1})}">Anterior</a>
+        Página <span th:text="${pagina}"></span>
+        <a class="boton" th:if="${facturas.size() == 20}"
+           th:href="@{/facturas(numero=${numero}, cliente=${cliente}, desde=${desde}, hasta=${hasta}, estado=${estado}, pagina=${pagina + 1})}">Siguiente</a>
+    </p>
+</div>
+</body>
+</html>
