@@ -23,7 +23,7 @@ Aplicación web para controlar el inventario y la facturación de ACME Corporati
 | Documento | Enlace |
 |---|---|
 | Sprint Planning - Sprint 1 | [PDF](https://drive.google.com/file/d/1sjFpYS_yYwxZqUYRwXlgXwUxLKhzz8MQ/view?usp=drive_link) |
-| Script de demostración - Sprint 1 | [PDF](https://drive.google.com/file/d/1sjFpYS_yYwxZqUYRwXlgXwUxLKhzz8MQ/view?usp=drive_link) |
+| Script de demostración - Sprint 1 | [PDF](https://drive.google.com/file/d/1VA5F43biOyRDP8b32LuJKaqcc3RKS1cU/view?usp=drive_link) |
 
 ### Nota 3 – Sprint Review 2 (Sprint 2: HU-07 a HU-10)
 
