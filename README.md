@@ -135,7 +135,7 @@ Java 17 · Spring Boot 4.1.2 (Web MVC, JDBC y Spring Security) · Thymeleaf · P
 │   │   │   └── Modelo/<Módulo>/
 │   │   ├── src/main/resources/   # application.properties, schema.sql, data.sql y templates/Vista
 │   │   └── src/test/             # Pruebas automáticas
-│   └── *.pdf               # Documentos de la Nota 2
-├── Nota-3/                 # Documentos de la Nota 3
-└── Nota-4/                 # Documentos de la Nota 4
+│   └── *.pdf               # Enlaces de los Documentos de la Nota 2
+├── Nota-3/                 # Enlaces de los Documentos de la Nota 3
+└── Nota-4/                 # Enlaces de los Documentos de la Nota 4
 ```
