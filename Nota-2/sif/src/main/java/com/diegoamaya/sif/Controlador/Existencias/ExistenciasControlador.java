@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package com.diegoamaya.sif.ControladorExistencias;
+package com.diegoamaya.sif.Controlador.Existencias;
 
 import com.diegoamaya.sif.Modelo.Productos.ProductoBD;
 import com.diegoamaya.sif.Modelo.TiposProducto.TipoProductoBD;
