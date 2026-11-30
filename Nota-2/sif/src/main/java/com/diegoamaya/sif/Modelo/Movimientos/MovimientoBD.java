@@ -63,6 +63,7 @@ public class MovimientoBD {
     }
 
     // Steps 5 and 6 of CU-06: saves a new movement with its number, user and date.
+    // HU-10: it also saves the sale (venta_id) when the movement is the automatic exit of an invoice.
     // If it is CONFIRMADO, it changes the stock (CU-S02). Everything is saved together or nothing is saved:
     // if there is not enough stock, it throws MSG-09 and Spring undoes everything (rollback).
     @Transactional
@@ -73,9 +74,9 @@ public class MovimientoBD {
         Long siguiente = bd.queryForObject("SELECT nextval('numero_movimiento')", Long.class);
         m.setNumero(String.format("MOV-%06d", siguiente));
         bd.update("INSERT INTO movimiento_inventario (numero, producto_id, tipo, cantidad, motivo, observacion, estado, "
-                + "origen, usuario_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                + "origen, venta_id, usuario_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 m.getNumero(), m.getProductoId(), m.getTipo(), m.getCantidad(), m.getMotivo(), m.getObservacion(),
-                m.getEstado(), m.getOrigen(), m.getUsuarioId());
+                m.getEstado(), m.getOrigen(), m.getVentaId(), m.getUsuarioId());
     }
 
     // FA01-3: only a movement EN PROCESO can change its quantity, reason and observation

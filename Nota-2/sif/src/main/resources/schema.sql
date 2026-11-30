@@ -100,3 +100,10 @@ CREATE TABLE IF NOT EXISTS detalle_venta (
     precio_unitario INTEGER NOT NULL,
     subtotal        BIGINT  NOT NULL
 );
+
+-- The automatic movement of a sale is linked to the sale (ER model).
+-- nota_debito_id is not added because HU-12 (debit note) is Should and it was not done.
+ALTER TABLE movimiento_inventario ADD COLUMN IF NOT EXISTS venta_id INTEGER REFERENCES venta(id);
+
+-- HU-10: invoice numbers that never repeat (FAC-000001, FAC-000002...)
+CREATE SEQUENCE IF NOT EXISTS numero_factura START WITH 1;

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Vista/Inicio/plantilla :: cabecera}"></head>
+<body>
+<div th:replace="~{Vista/Inicio/plantilla :: menu}"></div>
+<div class="contenido">
+    <div th:replace="~{Vista/Inicio/plantilla :: mensajes}"></div>
+    <!-- DS02 of CU-08: invoice with the information of ACME, number, date and time, customer, detail,
+         total, payment method, seller and status -->
+    <div style="width: 640px; border: 2px solid #000; padding: 10px 14px;" th:object="${factura}">
+        <div style="display: flex; justify-content: space-between;">
+            <div>
+                <b>ACME Corporation</b><br>
+                Looney Tunes<br>
+                Sistema de Inventarios y Facturación (SIF)
+            </div>
+            <div style="text-align: right;">
+                <b th:text="'Factura ' + *{numeroFactura}"></b><br>
+                <span th:text="${#temporals.format(factura.fechaFactura, 'dd/MM/yyyy HH:mm')}"></span><br>
+                Estado: <span th:text="${#strings.capitalize(#strings.toLowerCase(factura.estadoFactura))}"></span>
+            </div>
+        </div>
+        <div class="seccion">
+            <b>Cliente:</b> <span th:text="*{nombreCliente}"></span><br>
+            <b>Documento:</b> <span th:text="*{tipoDocumento} + ' ' + *{numeroDocumento}"></span><br>
+            <b>Dirección:</b> <span th:text="*{direccion}"></span><br>
+            <b>Teléfono:</b> <span th:text="*{telefono} + ' - Celular: ' + *{celular}"></span><br>
+            <th:block th:if="*{correo != null}"><b>Correo:</b> <span th:text="*{correo}"></span><br></th:block>
+        </div>
+        <table style="width: 100%">
+            <tr><th>SKU</th><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr>
+            <tr th:each="d : ${detalle}">
+                <td th:text="${d.sku}"></td>
+                <td th:text="${d.producto}"></td>
+                <td class="numero" th:text="${d.cantidad}"></td>
+                <td class="numero" th:text="'$' + ${#numbers.formatInteger(d.precioUnitario, 1, 'POINT')}"></td>
+                <td class="numero" th:text="'$' + ${#numbers.formatInteger(d.subtotal, 1, 'POINT')}"></td>
+            </tr>
+            <tr>
+                <td colspan="4" class="numero"><b>Total</b></td>
+                <td class="numero"><b th:text="'$' + ${#numbers.formatInteger(factura.total, 1, 'POINT')}"></b></td>
+            </tr>
+        </table>
+        <p>
+            <b>Método de pago:</b> <span th:text="*{metodoPago}"></span><br>
+            <b>Vendedor:</b> <span th:text="*{nombreVendedor}"></span><br>
+            <th:block th:if="*{observaciones != null}"><b>Observaciones:</b> <span th:text="*{observaciones}"></span><br></th:block>
+            ACME está exento de IVA: no se calculan impuestos.
+        </p>
+    </div>
+    <p><a class="boton" href="/ventas">Volver a ventas</a></p>
+</div>
+</body>
+</html>
