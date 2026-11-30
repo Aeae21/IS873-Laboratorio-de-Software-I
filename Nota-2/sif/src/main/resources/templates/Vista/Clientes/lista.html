@@ -26,6 +26,8 @@
             <td th:text="${c.estado}"></td>
             <td>
                 <a class="boton" th:href="@{/clientes/editar/{id}(id=${c.id})}">Editar</a>
+                <!-- HU-11: purchase history of the customer -->
+                <a class="boton" th:href="@{/facturas(cliente=${c.numeroDocumento})}">Historial</a>
                 <!-- Only the Administrador can delete -->
                 <form th:if="${esAdmin}" th:action="@{/clientes/eliminar/{id}(id=${c.id})}" method="post">
                     <button class="boton">Eliminar</button>
