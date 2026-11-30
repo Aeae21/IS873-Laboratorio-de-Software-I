@@ -139,5 +139,5 @@ Java 17 · Spring Boot 4.1.2 (Web MVC, JDBC y Spring Security) · Thymeleaf · P
 ├── Nota-3/
 |   └── README.md           # Enlaces de los Documentos de la Nota 3.
 └── Nota-4/                 
-|   └── README.md           # Enlaces de los Documentos de la Nota 4.
+    └── README.md           # Enlaces de los Documentos de la Nota 4.
 ```
